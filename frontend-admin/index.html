@@ -450,7 +450,7 @@
             <div class="control-group">
                 <div class="control-label">
                     <span style="white-space: nowrap;">迎风坡坡度 (Windward Slope)</span>
-                    <span id="val-windward-slope" class="control-value">10</span>
+                    <span id="val-windward-slope" class="control-value">10°</span>
                 </div>
                 <input type="range" id="input-windward-slope" min="0" max="90" value="10">
             </div>
@@ -458,7 +458,7 @@
             <div class="control-group">
                 <div class="control-label">
                     <span>背风坡坡度 (Leeward Slope)</span>
-                    <span id="val-leeward-slope" class="control-value">32</span>
+                    <span id="val-leeward-slope" class="control-value">32°</span>
                 </div>
                 <input type="range" id="input-leeward-slope" min="0" max="90" value="32">
             </div>
@@ -1433,11 +1433,9 @@
                         pos.y += 8.0;
 
                         // 根据风速调整透明度强度
-                        vIntensity = 0.6 + (uWindSpeed / 100.0) * 0.4;
-
-                        // 添加轻微的脉动效果
-                        float pulse = 1.0 + sin(uTime * 2.0) * 0.05;
-                        pos *= pulse;
+                        // 添加明暗脉动效果（不改变大小/位置，更平稳）
+                        float pulseIntensity = 0.8 + sin(uTime * 1.5) * 0.2;
+                        vIntensity = (0.6 + (uWindSpeed / 100.0) * 0.4) * pulseIntensity;
 
                         gl_Position = uProjection * uView * uModel * vec4(pos, 1.0);
                     }
