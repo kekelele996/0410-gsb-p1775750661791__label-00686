@@ -450,7 +450,7 @@
             <div class="control-group">
                 <div class="control-label">
                     <span style="white-space: nowrap;">迎风坡坡度 (Windward Slope)</span>
-                    <span id="val-windward-slope" class="control-value">10</span>
+                    <span id="val-windward-slope" class="control-value">10°</span>
                 </div>
                 <input type="range" id="input-windward-slope" min="0" max="90" value="10">
             </div>
@@ -458,7 +458,7 @@
             <div class="control-group">
                 <div class="control-label">
                     <span>背风坡坡度 (Leeward Slope)</span>
-                    <span id="val-leeward-slope" class="control-value">32</span>
+                    <span id="val-leeward-slope" class="control-value">32°</span>
                 </div>
                 <input type="range" id="input-leeward-slope" min="0" max="90" value="32">
             </div>
@@ -1395,6 +1395,7 @@
                     uniform float uWindSpeed;
                     uniform float uTime;
                     varying float vIntensity;
+                    varying float vPulse;
 
                     void main() {
                         // 箭头位置在场景上方
@@ -1435,9 +1436,8 @@
                         // 根据风速调整透明度强度
                         vIntensity = 0.6 + (uWindSpeed / 100.0) * 0.4;
 
-                        // 添加轻微的脉动效果
-                        float pulse = 1.0 + sin(uTime * 2.0) * 0.05;
-                        pos *= pulse;
+                        // 添加轻微的脉动效果（传递到片元着色器用于透明度变化）
+                        vPulse = 1.0 + sin(uTime * 2.0) * 0.1;
 
                         gl_Position = uProjection * uView * uModel * vec4(pos, 1.0);
                     }
@@ -1445,6 +1445,7 @@
                 const arrowFs = `
                     precision mediump float;
                     varying float vIntensity;
+                    varying float vPulse;
                     uniform float uWindSpeed;
 
                     void main() {
@@ -1458,7 +1459,10 @@
                         // 添加轻微的发光效果
                         finalColor += arrowColor * 0.3 * (uWindSpeed / 100.0);
 
-                        gl_FragColor = vec4(finalColor, 0.9);
+                        // 使用脉动效果调整透明度，避免位置跳动
+                        float alpha = 0.9 * vPulse;
+
+                        gl_FragColor = vec4(finalColor, alpha);
                     }
                 `;
                 this.arrowProgram = this.createProgram(arrowVs, arrowFs);
